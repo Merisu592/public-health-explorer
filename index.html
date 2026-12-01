@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Health Explorer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243047;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #174c73;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 6px;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #167b70;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Public Health Explorer</h1>
+        <p>Explore health indicators around the world.</p>
+
+        <div class="card">
+            <h2>Select a country</h2>
+            <select id="country" onchange="changeCountry()">
+                <option value="Kazakhstan">Kazakhstan</option>
+                <option value="Japan">Japan</option>
+                <option value="Germany">Germany</option>
+                <option value="France">France</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <h2>Life expectancy</h2>
+            <div class="number" id="life">73.3 years</div>
+            <p>Illustrative example — not verified live data.</p>
+        </div>
+
+        <div class="card">
+            <h2>Why does this matter?</h2>
+            <p>
+                Life expectancy is an important population health indicator.
+                It estimates how long a person would live if current
+                mortality patterns continued.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function changeCountry() {
+            const country = document.getElementById("country").value;
+
+            const examples = {
+                Kazakhstan: "73.3 years",
+                Japan: "84.5 years",
+                Germany: "81.0 years",
+                France: "82.5 years"
+            };
+
+            document.getElementById("life").textContent =
+                examples[country];
+        }
+    </script>
+</body>
+</html>
