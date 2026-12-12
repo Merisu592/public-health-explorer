@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Public Health Explorer</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #f3f6fa;
+            background: #f1f5f9;
             color: #243047;
             margin: 0;
             padding: 40px 20px;
@@ -32,63 +33,105 @@
         }
 
         select {
-            padding: 10px;
+            padding: 12px;
             font-size: 16px;
             border-radius: 6px;
         }
 
         .number {
-            font-size: 32px;
+            font-size: 36px;
             font-weight: bold;
             color: #167b70;
         }
+
+        .status {
+            color: #64748b;
+        }
     </style>
 </head>
+
 <body>
-    <div class="container">
-        <h1>Public Health Explorer</h1>
-        <p>Explore health indicators around the world.</p>
+<div class="container">
 
-        <div class="card">
-            <h2>Select a country</h2>
-            <select id="country" onchange="changeCountry()">
-                <option value="Kazakhstan">Kazakhstan</option>
-                <option value="Japan">Japan</option>
-                <option value="Germany">Germany</option>
-                <option value="France">France</option>
-            </select>
-        </div>
+    <h1>Public Health Explorer</h1>
+    <p>Explore real-world population health statistics.</p>
 
-        <div class="card">
-            <h2>Life expectancy</h2>
-            <div class="number" id="life">73.3 years</div>
-            <p>Illustrative example — not verified live data.</p>
-        </div>
+    <div class="card">
+        <h2>Select a country</h2>
 
-        <div class="card">
-            <h2>Why does this matter?</h2>
-            <p>
-                Life expectancy is an important population health indicator.
-                It estimates how long a person would live if current
-                mortality patterns continued.
-            </p>
-        </div>
+        <select id="country" onchange="loadData()">
+            <option value="KAZ">Kazakhstan</option>
+            <option value="JPN">Japan</option>
+            <option value="DEU">Germany</option>
+            <option value="FRA">France</option>
+            <option value="USA">United States</option>
+        </select>
     </div>
 
-    <script>
-        function changeCountry() {
-            const country = document.getElementById("country").value;
+    <div class="card">
+        <h2>Life expectancy at birth</h2>
+        <div class="number" id="life">Loading...</div>
+        <p id="year" class="status"></p>
+        <p id="status" class="status">Connecting to World Bank data...</p>
+    </div>
 
-            const examples = {
-                Kazakhstan: "73.3 years",
-                Japan: "84.5 years",
-                Germany: "81.0 years",
-                France: "82.5 years"
-            };
+    <div class="card">
+        <h2>What does this indicator mean?</h2>
+        <p>
+            Life expectancy at birth estimates the average number
+            of years a newborn would live if current mortality
+            patterns remained constant throughout their life.
+        </p>
+    </div>
 
+</div>
+
+<script>
+async function loadData() {
+
+    const country = document.getElementById("country").value;
+
+    document.getElementById("life").textContent = "Loading...";
+    document.getElementById("status").textContent = "Fetching data...";
+
+    const url =
+        `https://api.worldbank.org/v2/country/${country}/indicator/SP.DYN.LE00.IN?format=json&per_page=100`;
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const records = data[1];
+
+        const latest = records.find(
+            item => item.value !== null
+        );
+
+        if (latest) {
             document.getElementById("life").textContent =
-                examples[country];
+                latest.value.toFixed(1) + " years";
+
+            document.getElementById("year").textContent =
+                "Latest available year: " + latest.date;
+
+            document.getElementById("status").textContent =
+                "Source: World Bank";
+        } else {
+            document.getElementById("life").textContent = "Unavailable";
+            document.getElementById("status").textContent =
+                "No data available for this country.";
         }
-    </script>
+
+    } catch (error) {
+        document.getElementById("life").textContent = "Error";
+        document.getElementById("status").textContent =
+            "Could not connect to the data source.";
+    }
+}
+
+loadData();
+</script>
+
 </body>
 </html>
+
